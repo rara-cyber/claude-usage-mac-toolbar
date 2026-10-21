@@ -1,5 +1,4 @@
 import Foundation
-import Security
 
 struct UsageData {
     let fiveHourPct: Double
@@ -21,9 +20,10 @@ class UsageClient {
     /// which wipes any "Always Allow" grant our app earns — so a native SecItemCopyMatching
     /// re-prompts for the login password roughly daily. Apple's own `/usr/bin/security` is in
     /// the item's ACL with `don't-require-password`, so it reads the token with no prompt and
-    /// survives every refresh. Fall back to the native API only if the CLI can't produce a token.
+    /// survives every refresh. No native-API fallback: it reads the same item, so when the CLI
+    /// gets no token (e.g. Claude Code logged out) the fallback could only add a password prompt.
     func getToken() -> String? {
-        if let token = tokenViaSecurityCLI() ?? tokenViaKeychainAPI() {
+        if let token = tokenViaSecurityCLI() {
             cachedToken = token
             return token
         }
@@ -47,21 +47,6 @@ class UsageClient {
         let data = pipe.fileHandleForReading.readDataToEndOfFile()
         task.waitUntilExit()
         guard task.terminationStatus == 0 else { return nil }
-        return accessToken(from: data)
-    }
-
-    private func tokenViaKeychainAPI() -> String? {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: "Claude Code-credentials",
-            kSecAttrAccount as String: NSUserName(),
-            kSecReturnData as String: true,
-            kSecMatchLimit as String: kSecMatchLimitOne
-        ]
-
-        var result: AnyObject?
-        let status = SecItemCopyMatching(query as CFDictionary, &result)
-        guard status == errSecSuccess, let data = result as? Data else { return nil }
         return accessToken(from: data)
     }
 
