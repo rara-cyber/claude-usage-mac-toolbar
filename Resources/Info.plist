@@ -6,6 +6,8 @@
     <string>Claude Usage Bar</string>
     <key>CFBundleDisplayName</key>
     <string>Claude Usage Bar</string>
+    <key>NSHumanReadableCopyright</key>
+    <string>© 2025 Marcel Claus-Ahrens · © 2026 SIÁN OÜ. Maintained by SIÁN Agency.</string>
     <key>CFBundleIdentifier</key>
     <string>online.sian-agency.usagebar</string>
     <key>CFBundleVersion</key>
