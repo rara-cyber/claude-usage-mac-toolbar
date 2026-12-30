@@ -5,13 +5,11 @@
 </p>
 
 <p align="center">
-  <strong>A tiny macOS menu bar app that shows your Claude usage at a glance.</strong><br>
-  100% local. No cloud. No account needed. Just works.
+  <strong>Track Claude Code usage in your macOS menu bar.</strong><br>
+  See session and weekly limits, reset times and warnings.
 </p>
 
-<p align="center">
-  <a href="https://github.com/rara-cyber/claude-usage-mac-toolbar/releases/latest">Download Latest Release</a>
-</p>
+<p align="center"><a href="#install">Build from source</a> · <a href="#privacy">How account access works</a></p>
 
 ---
 
@@ -27,12 +25,11 @@
 - **Launch at Login** — one-click toggle
 - **About & FAQ** — built-in help window
 
-## Privacy First
+## Privacy
 
-- **100% local** — all data stays on your machine. Nothing is sent anywhere except the single API call to check your usage
-- **No account or API key needed** — reads the OAuth token that Claude Code already stores in your macOS Keychain
-- **Local history** — usage snapshots are saved to `~/Library/Application Support/ClaudeUsageBar/` and auto-pruned after 7 days
-- **No telemetry, no analytics, no tracking**
+The app uses your existing Claude Code login. It reads the OAuth token from macOS Keychain and sends authenticated usage requests to Anthropic. No separate API key is required.
+
+Usage history stays in `~/Library/Application Support/ClaudeUsageBar/`. The app prunes snapshots older than seven days and does not send analytics.
 
 ## Menu Options
 
@@ -56,13 +53,7 @@ violet during peak hours — while the bar *length* follows whichever metric you
 
 ## Install
 
-### Download
-
-Grab the latest `.app` from the [Releases page](https://github.com/rara-cyber/claude-usage-mac-toolbar/releases/latest).
-
-Move it to `/Applications` and open it. That's it.
-
-### Build from source
+Build from source on macOS 13 or later with Xcode Command Line Tools installed. Sign in to [Claude Code](https://claude.ai/claude-code) first. The app needs access to the Claude Code credential in macOS Keychain to check your usage.
 
 ```bash
 git clone https://github.com/rara-cyber/claude-usage-mac-toolbar.git
@@ -71,11 +62,7 @@ cd claude-usage-mac-toolbar
 open "dist/Claude Usage Bar.app"
 ```
 
-Requires Xcode Command Line Tools (`xcode-select --install`). Requires macOS 13 or later.
-
-## Prerequisites
-
-You need to be signed into [Claude Code](https://claude.ai/claude-code) on your Mac. The app reads the existing OAuth token from your macOS Keychain — no manual configuration required.
+The menu bar shows the current session and weekly usage. Choose **Refresh Now** to request an updated reading.
 
 ## License
 
