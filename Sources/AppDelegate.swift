@@ -324,7 +324,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             backing: .buffered,
             defer: false
         )
-        w.title = "Claude Usage Bar — FAQ"
+        w.title = "Claude Usage Bar — About & FAQ"
         w.center()
         w.isReleasedWhenClosed = false
 
@@ -378,59 +378,47 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             ]))
         }
 
-        addTitle("Claude Usage Bar — FAQ")
+        addTitle("Claude Usage Bar")
+        addBody("""
+            SIÁN Agency maintains this independent macOS utility. \
+            It is not affiliated with or endorsed by Anthropic.
+            """)
+        result.append(NSAttributedString(string: "SIÁN Agency", attributes: [
+            .font: bodyFont, .link: "https://www.sian-agency.online"
+        ]))
+        result.append(NSAttributedString(string: "  ·  ", attributes: [.font: bodyFont]))
+        result.append(NSAttributedString(string: "Contact support", attributes: [
+            .font: bodyFont, .link: "mailto:hello@sian-agency.online"
+        ]))
+        result.append(NSAttributedString(string: "\n\n", attributes: [.font: bodyFont]))
 
         addHeading("How does authentication work?")
         addBody("""
-            This app reads the OAuth token that Claude Code stores in your \
-            macOS Keychain. It never asks for your password or API key directly. \
-            If you're signed into Claude Code, the app picks up the token \
-            automatically. If the token rotates, the app detects this and \
-            refreshes on the next poll.
+            Sign in to Claude Code on this Mac. Claude Usage Bar reads the \
+            OAuth token from macOS Keychain and uses it to request your usage \
+            from Anthropic. You do not need a separate API key.
             """)
 
         addHeading("Where is my data stored?")
         addBody("""
-            Everything stays on your computer. Usage history is saved to:\n\
-            ~/Library/Application Support/ClaudeUsageBar/usage_history.json\n\n\
-            Preferences (used/remaining, warning threshold, peak highlighting) \
-            are stored in the standard \
-            macOS UserDefaults. No data is sent to any server — the only network \
-            request is the usage API call to api.anthropic.com.
+            Usage history and preferences stay on your Mac. The app sends \
+            authenticated usage requests to api.anthropic.com and collects \
+            no analytics. When saving a new reading, it removes snapshots \
+            older than seven days from this file.\n\n\
+            ~/Library/Application Support/ClaudeUsageBar/usage_history.json
             """)
 
         addHeading("How often does it refresh?")
         addBody("""
-            Every 60 seconds. If the API returns errors 3 times in a row, it \
-            backs off to every 5 minutes. You can also click "Refresh Now" at \
-            any time. The last successful reading is always shown in the menu bar.
+            The app checks usage every 60 seconds by default. Choose \
+            "Refresh Now" to request a new reading at any time.
             """)
 
         addHeading("What are the two usage windows?")
         addBody("""
-            Session (5-hour) — a rolling window that resets every 5 hours. \
-            This reflects your short-term burst usage.\n\n\
-            Weekly (7-day) — resets once per week on a fixed schedule. This \
-            is your overall usage cap for the billing period.
-            """)
-
-        // About section
-        result.append(NSAttributedString(string: "\n", attributes: [.font: bodyFont]))
-
-        let separatorAttrs: [NSAttributedString.Key: Any] = [
-            .font: bodyFont, .foregroundColor: NSColor.separatorColor
-        ]
-        result.append(NSAttributedString(string: "————————————————————————————————\n\n", attributes: separatorAttrs))
-
-        addHeading("About")
-        addBody("""
-            Built by SIÁN Agency — minimal, modern, purposeful tools for \
-            people who ship.\n\n\
-            https://www.sian-agency.online\n\
-            hello@sian-agency.online\n\n\
-            This app is not affiliated with, endorsed by, or associated with \
-            Anthropic in any way. It is an independent utility made from \
-            developer to developer.
+            The top bar tracks your five-hour session. The bottom bar \
+            tracks your seven-day weekly limit. The menu shows when each \
+            window resets.
             """)
 
         return result

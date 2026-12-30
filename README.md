@@ -5,34 +5,36 @@
 </p>
 
 <p align="center">
-  <strong>A tiny macOS menu bar app that shows your Claude usage at a glance.</strong><br>
-  100% local. No cloud. No account needed. Just works.
+  <strong>Track Claude Code usage in your macOS menu bar.</strong><br>
+  See session and weekly limits, reset times and warnings.
 </p>
 
 <p align="center">
-  <a href="https://github.com/rara-cyber/claude-usage-mac-toolbar/releases/latest">Download Latest Release</a>
+  An independent app maintained by <a href="https://www.sian-agency.online">SIÁN Agency</a> ·
+  <a href="mailto:hello@sian-agency.online">Contact support</a>
 </p>
+
+<p align="center"><a href="#install">Build from source</a> · <a href="#privacy">How account access works</a></p>
 
 ---
 
-![Screenshot](screenshot.png)
+![Claude Usage Bar menu showing session and weekly usage, reset times and warning settings](screenshot.png)
 
 ## Features
 
 - **Two bars, always visible** — the 5-hour rolling session window on top, the 7-day weekly cap below, drawn as a compact 18×18 menu bar icon
 - **Show used or remaining** — flip the whole display between "42% used" and "58% remaining"
 - **Warning threshold** — pick the point (70–95%) where the bars turn red, so the warning matches how close to the cap *you* care about
-- **Peak hour highlighting** — bars turn violet during Anthropic's heaviest-load window (5–11 AM Pacific), shown on your local clock
-- **Instant cold start** — the last reading is persisted and drawn immediately, so the icon is never blank while the first request is in flight
+- **Peak hour highlighting** — bars turn violet from 5–11 AM Pacific, with the next change shown in your local time
+- **Cached readings** — the menu bar shows the last saved reading, when available, while it requests a new one
 - **Launch at Login** — one-click toggle
 - **About & FAQ** — built-in help window
 
-## Privacy First
+## Privacy
 
-- **100% local** — all data stays on your machine. Nothing is sent anywhere except the single API call to check your usage
-- **No account or API key needed** — reads the OAuth token that Claude Code already stores in your macOS Keychain
-- **Local history** — usage snapshots are saved to `~/Library/Application Support/ClaudeUsageBar/` and auto-pruned after 7 days
-- **No telemetry, no analytics, no tracking**
+The app uses your existing Claude Code login. It reads the OAuth token from macOS Keychain and sends authenticated usage requests to Anthropic. No separate API key is required.
+
+Usage history stays in `~/Library/Application Support/ClaudeUsageBar/`. The app prunes snapshots older than seven days and does not send analytics.
 
 ## Menu Options
 
@@ -49,43 +51,25 @@
 
 ## How It Works
 
-The app polls the usage API every 60 seconds and records a snapshot locally. If the API errors
-three times in a row it backs off to every 5 minutes until the next success. The bar color
-reflects your actual usage severity — orange normally, red at or above your warning threshold,
-violet during peak hours — while the bar *length* follows whichever metric you chose to display.
+By default, the app checks usage every 60 seconds and saves each successful reading on your Mac. The bars show used or remaining capacity. Their color follows actual usage. Orange is normal, and red indicates that you reached your warning threshold. If you enable peak-hour highlighting, violet takes priority during that window.
 
 ## Install
 
-### Download
-
-Grab the latest `.app` from the [Releases page](https://github.com/rara-cyber/claude-usage-mac-toolbar/releases/latest).
-
-Move it to `/Applications` and open it. That's it.
-
-### Build from source
+Install from source on macOS 13 or later. You need Xcode Command Line Tools and an existing [Claude Code](https://claude.ai/claude-code) login. Sign in to Claude Code on this Mac before opening the app.
 
 ```bash
-git clone https://github.com/rara-cyber/claude-usage-mac-toolbar.git
+git clone --branch fix/no-keychain-prompt-fallback https://github.com/rara-cyber/claude-usage-mac-toolbar.git
 cd claude-usage-mac-toolbar
 ./build.sh
 open "dist/Claude Usage Bar.app"
 ```
 
-Requires Xcode Command Line Tools (`xcode-select --install`). Requires macOS 13 or later.
+The menu bar shows the current session and weekly usage. Choose **Refresh Now** to request an updated reading.
 
-## Prerequisites
+**Signing and privacy.** The build script can select a local certificate to help macOS remember Keychain access across rebuilds. This signature can reveal your name and email. Use `CODESIGN_IDENTITY=- ./build.sh` to sign a local build without a personal certificate. For a SIÁN release, select the organization’s signing identity explicitly and inspect the signed app before sharing it.
 
-You need to be signed into [Claude Code](https://claude.ai/claude-code) on your Mac. The app reads the existing OAuth token from your macOS Keychain — no manual configuration required.
+## License and attribution
 
-## License
+SIÁN Agency maintains this fork of an earlier MIT-licensed menu bar app. The [MIT license](LICENSE) credits the original author and SIÁN OÜ. The app bundle includes the same notice in `Contents/Resources/LICENSE`.
 
-MIT. This is a fork of an earlier MIT-licensed menu bar app, substantially rewritten; see
-[LICENSE](LICENSE) for the full notice and both copyright holders.
-
-## Disclaimer
-
-This app is **not affiliated with, endorsed by, or associated with Anthropic** in any way. It is an independent utility made from developer to developer.
-
----
-
-Built by [SIÁN Agency](https://www.sian-agency.online) — minimal, modern, purposeful tools for people who ship.
+Claude Usage Bar is independent of Anthropic. Anthropic does not sponsor or endorse this project.

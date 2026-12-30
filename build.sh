@@ -39,19 +39,28 @@ iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 
 mv "$BINARY" "$APP/Contents/MacOS/"
 cp Resources/Info.plist "$APP/Contents/"
+cp LICENSE "$APP/Contents/Resources/"
 
-# Sign with a real code-signing identity if one exists, so the macOS Keychain
-# "Always Allow" grant persists across launches and rebuilds. Ad-hoc / linker
-# signatures get a per-build cdhash identity that the Keychain won't remember, so
-# Claude Code's token prompt would otherwise reappear on every launch. Override the
-# identity with CODESIGN_IDENTITY=...; on CI (no identity in the keychain) this is
-# skipped and the released bundle stays ad-hoc, exactly as before.
-CODESIGN_IDENTITY="${CODESIGN_IDENTITY:-$(security find-identity -v -p codesigning 2>/dev/null | awk -F'"' 'NR==1{print $2}')}"
-if [[ -n "$CODESIGN_IDENTITY" ]]; then
-    echo "Signing with '$CODESIGN_IDENTITY'..."
-    codesign --force --sign "$CODESIGN_IDENTITY" "$APP"
+# Local signing can preserve Keychain grants across rebuilds. CI must never
+# select a certificate automatically. An explicit identity overrides either default.
+if [[ -z "${CODESIGN_IDENTITY:-}" ]]; then
+    if [[ -n "${CI:-}" ]]; then
+        CODESIGN_IDENTITY="-"
+    else
+        CODESIGN_IDENTITY="$(security find-identity -v -p codesigning 2>/dev/null | awk -F'"' 'NR==1{print $2}')"
+    fi
+fi
+
+if [[ "$CODESIGN_IDENTITY" == "-" ]]; then
+    codesign --force --sign - "$APP"
+elif [[ -n "$CODESIGN_IDENTITY" ]]; then
+    # codesign diagnostics can include the name on a personal certificate.
+    if ! codesign --force --sign "$CODESIGN_IDENTITY" "$APP" >/dev/null 2>&1; then
+        echo "Signing failed. Check the certificate and private key, or set CODESIGN_IDENTITY=- for an ad hoc build." >&2
+        exit 1
+    fi
 else
-    echo "No code-signing identity found; leaving ad-hoc (Keychain prompt will recur)."
+    echo "No local signing identity found. macOS may ask for Keychain access again after a rebuild."
 fi
 
 echo "Done: $APP"
